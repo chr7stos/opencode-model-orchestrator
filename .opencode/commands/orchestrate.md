@@ -1,5 +1,5 @@
 ---
-description: Run multi-model orchestrator (ChatGPT + Gemini review, Claude synthesizes)
+description: Run multi-model orchestrator (Qwen3-Coder via Ollama + Gemini review, Claude synthesizes)
 ---
 
 Run the model orchestrator script to get a multi-perspective analysis.

@@ -1,8 +1,8 @@
 ---
 name: model-orchestrator
 description: >
-  Multi-model orchestrator that sends a prompt to ChatGPT and Gemini as independent
-  reviewers in parallel, then has Claude synthesize both reviews into a definitive answer.
+  Multi-model orchestrator that sends a prompt to Qwen3-Coder (via Ollama) and Gemini as
+  independent reviewers in parallel, then has Claude synthesize both reviews into a definitive answer.
 license: MIT
 allowed-tools:
   - bash
@@ -16,16 +16,19 @@ metadata:
 # Model Orchestrator Skill
 
 This skill orchestrates multi-model review and synthesis. It sends a user's question
-to ChatGPT (GPT-4o) and Gemini (2.5 Flash) as independent reviewers, then Claude
-synthesizes both reviews into a single authoritative response.
+to Qwen3-Coder (via Ollama, running locally) and Gemini (2.5 Flash) as independent
+reviewers, then Claude synthesizes both reviews into a single authoritative response.
 
 ## Prerequisites
 
 - Python 3.10+ available on PATH
+- [Ollama](https://ollama.com) running locally with `qwen3-coder` model pulled
 - Environment variables set (in shell or `.env` file in project root):
-  - `OPENAI_API_KEY`
   - `GEMINI_API_KEY` (or `GOOGLE_API_KEY`)
   - `ANTHROPIC_API_KEY`
+- Optional environment variables:
+  - `OLLAMA_HOST` (default: `http://localhost:11434`)
+  - `OLLAMA_MODEL` (default: `qwen3-coder`)
 - Python packages: `openai`, `google-genai`, `anthropic`, `python-dotenv`
   (install via `pip install openai google-genai anthropic python-dotenv`)
 
@@ -62,12 +65,12 @@ python .opencode/skills/model-orchestrator/scripts/orchestrate.py -t 90 "Your qu
 ```
 User Input
     │
-    ├──► ChatGPT (GPT-4o) ──► Review 1 ─┐
-    │                                     ├──► Claude (Sonnet) ──► Final Synthesis
-    └──► Gemini (2.5 Flash) ──► Review 2 ─┘
+    ├──► Qwen3-Coder (Ollama) ──► Review 1 ─┐
+    │                                        ├──► Claude (Sonnet) ──► Final Synthesis
+    └──► Gemini (2.5 Flash) ───► Review 2 ───┘
 ```
 
-- **Phase 1**: ChatGPT and Gemini receive the same prompt and produce independent reviews concurrently.
+- **Phase 1**: Qwen3-Coder (local, via Ollama) and Gemini receive the same prompt and produce independent reviews concurrently.
 - **Phase 2**: Claude receives both reviews plus the original input and synthesizes a definitive response.
 - **Fallback**: If one reviewer fails, Claude synthesizes from the single available review. If both fail, the script exits with an error.
 
